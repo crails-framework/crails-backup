@@ -12,6 +12,7 @@ class RestoreCommandBase : public Crails::Command
 protected:
   std::filesystem::path tmp_dir;
   std::filesystem::path tmp_src_dir;
+  std::map<std::string, std::string> overrides;
   static const DatabaseRestoreFunctionMap restore_functions;
 public:
   virtual ~RestoreCommandBase();
@@ -22,6 +23,8 @@ public:
   int run() override;
 
   virtual int restore(const std::string_view name, const std::string& id) = 0;
+
+  std::string_view resolve_target(const std::string& key, const std::string_view recorded) const;
 
   static void require_parent_path(const std::filesystem::path&);
 };

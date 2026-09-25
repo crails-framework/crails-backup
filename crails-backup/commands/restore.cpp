@@ -41,8 +41,32 @@ RestoreCommandBase::~RestoreCommandBase()
 void RestoreCommandBase::options_description(boost::program_options::options_description& desc) const
 {
   desc.add_options()
-    ("name,n", boost::program_options::value<std::string>(), "backup name")
-    ("id",     boost::program_options::value<std::string>(), "backup id");
+    ("name,n",     boost::program_options::value<string>(),         "backup name")
+    ("id",         boost::program_options::value<string>(),         "backup id")
+    ("database,d", boost::program_options::value<vector<string>>(), "restore a database somewhere other than where it was backed up from, as <key>:<database-url> (see crails-backup.data inside the archive)")
+    ("file,f",     boost::program_options::value<vector<string>>(), "restore a file or directory somewhere other than where it was backed up from, as <key>:<path>");
+}
+
+static void parse_overrides(const boost::program_options::variables_map& options, const char* option, std::map<std::string, std::string>& overrides)
+{
+  if (!options.count(option))
+    return ;
+  for (const std::string& entry : options[option].as<std::vector<std::string>>())
+  {
+    size_t separator = entry.find(':');
+
+    if (separator == std::string::npos)
+      std::cerr << "ignoring malformed override (expected <key>:<value>): " << entry << std::endl;
+    else
+      overrides[entry.substr(0, separator)] = entry.substr(separator + 1);
+  }
+}
+
+std::string_view RestoreCommandBase::resolve_target(const std::string& key, const std::string_view recorded) const
+{
+  auto it = overrides.find(key);
+
+  return it != overrides.end() ? string_view(it->second) : recorded;
 }
 
 int RestoreCommandBase::run()
@@ -52,6 +76,8 @@ int RestoreCommandBase::run()
     const string name = options["name"].as<string>();
     const string id = options["id"].as<string>();
 
+    parse_overrides(options, "database", overrides);
+    parse_overrides(options, "file", overrides);
     tmp_dir = filesystem::temp_directory_path() / ("restore-" + name);
     tmp_src_dir = filesystem::temp_directory_path() / ("backup-" + name);
     return restore(name, id);

@@ -53,7 +53,7 @@ int RestoreCommand::unpack(const TarBackup& backup)
   for (const auto& entry : symbol_path_map)
   {
     const string_view symbol = entry.first;
-    const string_view target = entry.second;
+    const string_view target = resolve_target(entry.first, entry.second);
 
     if (symbol.find("database.") == 0)
       unpack_database(backup, symbol, target);
