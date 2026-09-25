@@ -26,7 +26,7 @@ bool BackupCommand::prepare()
   string name = options["name"].as<string>();
 
   archive_path = "/tmp/backup-" + name + ".tar";
-  compressed_archive_path = archive_path.string() + ".gz";
+  compressed_archive_path = archive_path.string() + '.' + TarBackup::archive_extensions.at(TarBackup::compression_strategy());
   if (filesystem::exists(archive_path))
     filesystem::remove(archive_path);
   return BackupCommandBase::prepare();

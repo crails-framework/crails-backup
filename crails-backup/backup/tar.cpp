@@ -6,7 +6,7 @@
 using namespace std;
 using namespace Crails;
 
-static const map<CompressionStrategy, string> archive_extensions{
+const map<CompressionStrategy, string> TarBackup::archive_extensions{
   {GzipCompression,  "gz"},
   {Bzip2Compression, "bz2"},
   {XzCompression,    "xz"}

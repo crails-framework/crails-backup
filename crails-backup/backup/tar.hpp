@@ -21,4 +21,5 @@ public:
   std::filesystem::path archive_path() const;
 
   static CompressionStrategy compression_strategy();
+  static const std::map<CompressionStrategy, std::string> archive_extensions;
 };
