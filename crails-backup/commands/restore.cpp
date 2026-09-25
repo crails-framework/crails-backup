@@ -1,4 +1,5 @@
 #include "restore.hpp"
+#include "exit_status.hpp"
 #include <crails/cli/with_path.hpp>
 #include <filesystem>
 #include <cstdlib>
@@ -57,5 +58,5 @@ int RestoreCommandBase::run()
   }
   else
     cerr << "missing name or id option" << endl;
-  return -1;
+  return (int)ExitStatus::MissingArguments;
 }

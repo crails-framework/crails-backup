@@ -1,5 +1,6 @@
 #include "restore.hpp"
 #include "../../backup/tar.hpp"
+#include "../exit_status.hpp"
 #include <iostream>
 #include <crails/cli/with_path.hpp>
 #include <crails/logger.hpp>
@@ -42,7 +43,7 @@ int RestoreCommand::restore(const string_view name, const string& id)
   }
   else
     logger << "backup archive " << backup.archive_path() << " not found." << Logger::endl;
-  return -1;
+  return (int)ExitStatus::SourceNotFound;
 }
 
 int RestoreCommand::unpack(const TarBackup& backup)
@@ -63,7 +64,7 @@ int RestoreCommand::unpack(const TarBackup& backup)
     else
       logger << "backup metadata contains an unknown symbol: " << symbol << Logger::endl;
   }
-  return 0;
+  return (int)ExitStatus::Success;
 }
 
 void RestoreCommand::unpack_file(const TarBackup& backup, const string_view symbol, const filesystem::path& target)

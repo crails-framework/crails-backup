@@ -1,4 +1,5 @@
 #include "list.hpp"
+#include "exit_status.hpp"
 #include "../backup/base.hpp"
 #include <filesystem>
 #include <iostream>
@@ -33,7 +34,7 @@ int ListCommandBase::list_backups()
     for (const auto& entry : filesystem::directory_iterator(backup_root))
       cout << entry.path().filename().string() << endl;
   }
-  return 0;
+  return (int)ExitStatus::Success;
 }
 
 int ListCommandBase::list_files(const BackupBase& backup)
@@ -54,5 +55,5 @@ int ListCommandBase::list_files(const BackupBase& backup)
 #endif
     }
   }
-  return 0;
+  return (int)ExitStatus::Success;
 }

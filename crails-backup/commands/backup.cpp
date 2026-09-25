@@ -1,4 +1,5 @@
 #include "backup.hpp"
+#include "exit_status.hpp"
 #include <crails/cli/with_path.hpp>
 #include <fstream>
 #include <iostream>
@@ -54,14 +55,16 @@ bool BackupCommandBase::prepare()
 
 int BackupCommandBase::run()
 {
-  if (options.count("name") && prepare())
+  if (!options.count("name"))
+    return (int)ExitStatus::MissingArguments;
+  if (prepare())
   {
     if (options.count("database"))
     {
       for (const auto& url : options["database"].as<vector<string>>())
       {
         if (!pack_database(url))
-          return -2;
+          return (int)ExitStatus::DatabaseDumpFailed;
       }
     }
     if (options.count("file"))
@@ -73,13 +76,13 @@ int BackupCommandBase::run()
         if (!storage_id.first.length())
           storage_id.first = storage_id.second;
         if (!(pack_path(storage_id.first, filesystem::path(storage_id.second))))
-          return -2;
+          return (int)ExitStatus::SourceNotFound;
       }
     }
     if (pack_metadata() && store_backup())
-      return 0;
+      return (int)ExitStatus::Success;
   }
-  return -1;
+  return (int)ExitStatus::StorageFailed;
 }
 
 bool BackupCommandBase::pack_metadata()

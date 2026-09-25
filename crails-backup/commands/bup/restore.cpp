@@ -1,5 +1,6 @@
 #include "restore.hpp"
 #include "../../backup/bup.hpp"
+#include "../exit_status.hpp"
 #include <crails/cli/with_path.hpp>
 #include <crails/cli/process.hpp>
 #include <cstdlib>
@@ -55,7 +56,7 @@ int RestoreCommand::unpack(const string& id)
     else
       cerr << "backup metadata contains an unknown symbol: " << symbol << endl;
   }
-  return 0;
+  return (int)ExitStatus::Success;
 }
 
 void RestoreCommand::unpack_file(const BupBackup& bup, const string_view symbol, const filesystem::path& target)

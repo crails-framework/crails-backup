@@ -1,4 +1,5 @@
 #include "wipe.hpp"
+#include "exit_status.hpp"
 
 using namespace boost;
 using namespace std;
@@ -19,7 +20,7 @@ int WipeCommand::run()
     error_code ec;
 
     filesystem::remove_all(get_backup_folder(name), ec);
-    return !ec ? 0 : 1;
+    return (int)(!ec ? ExitStatus::Success : ExitStatus::StorageFailed);
   }
-  return -1;
+  return (int)ExitStatus::MissingArguments;
 }

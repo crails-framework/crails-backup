@@ -1,4 +1,5 @@
 #include <crails/crontab.hpp>
+#include "exit_status.hpp"
 #include "remove.hpp"
 
 using namespace boost;
@@ -18,7 +19,7 @@ int RemoveCommand::run()
 
     crontab.load();
     crontab.remove_task(options["name"].as<string>());
-    return crontab.save() ? 0 : 1;
+    return (int)(crontab.save() ? ExitStatus::Success : ExitStatus::StorageFailed);
   }
-  return -1;
+  return (int)ExitStatus::MissingArguments;
 }

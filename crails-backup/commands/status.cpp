@@ -1,6 +1,7 @@
 #include <crails/crontab.hpp>
 #include <iostream>
 #include "status.hpp"
+#include "exit_status.hpp"
 
 using namespace std;
 
@@ -22,9 +23,9 @@ int StatusCommand::run()
     if (task)
     {
       cout << task->schedule << endl;
-      return 0;
+      return (int)ExitStatus::Success;
     }
-    return 1;
+    return (int)ExitStatus::TaskNotFound;
   }
-  return -1;
+  return (int)ExitStatus::MissingArguments;
 }

@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include "add.hpp"
+#include "exit_status.hpp"
 
 extern std::filesystem::path exe_path;
 
@@ -22,7 +23,7 @@ int AddCommand::run()
 {
   return options.count("name") && options.count("schedule")
     ? update_crontab()
-    : -1;
+    : (int)ExitStatus::MissingArguments;
 }
 
 string AddCommand::make_command() const
