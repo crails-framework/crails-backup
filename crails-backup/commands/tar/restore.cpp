@@ -77,7 +77,10 @@ void RestoreCommand::unpack_file(const TarBackup& backup, const string_view symb
           << " -O>" << target;
   logger << "+ " << command.str() << Logger::endl;
   if (system(command.str().c_str()) != 0)
+  {
+    failed = true;
     logger << "failed to unpack " << symbol << Logger::endl;
+  }
 }
 
 void RestoreCommand::unpack_directory(const TarBackup& backup, const string_view symbol, const filesystem::path& target)
@@ -91,7 +94,10 @@ void RestoreCommand::unpack_directory(const TarBackup& backup, const string_view
           << ' ' << symbol;
   logger << "+ " << command.str() << Logger::endl;
   if (system(command.str().c_str()) != 0)
+  {
+    failed = true;
     logger << "failed to unpack " << symbol << Logger::endl;
+  }
 }
 
 void RestoreCommand::unpack_database(const TarBackup& backup, const string_view symbol, const string_view url)
@@ -106,9 +112,15 @@ void RestoreCommand::unpack_database(const TarBackup& backup, const string_view 
 
     tar_command << tar_extract_command(backup) << ' ' << symbol;
     logger << "+ " << tar_command.str() << Logger::endl;
-    if (system(tar_command.str().c_str()) == 0)
-      function->second(database, dump_path);
+    if (system(tar_command.str().c_str()) != 0 || !function->second(database, dump_path))
+    {
+      failed = true;
+      logger << "failed to restore database " << symbol << Logger::endl;
+    }
   }
   else
-    logger << "failed to restore database " << url << Logger::endl;
+  {
+    failed = true;
+    logger << "failed to restore database " << symbol << Logger::endl;
+  }
 }

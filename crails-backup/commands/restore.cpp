@@ -80,7 +80,15 @@ int RestoreCommandBase::run()
     parse_overrides(options, "file", overrides);
     tmp_dir = filesystem::temp_directory_path() / ("restore-" + name);
     tmp_src_dir = filesystem::temp_directory_path() / ("backup-" + name);
-    return restore(name, id);
+    filesystem::remove_all(tmp_dir);
+    if (!filesystem::create_directory(tmp_dir))
+    {
+      cerr << "could not create " << tmp_dir << endl;
+      return (int)ExitStatus::StorageFailed;
+    }
+    filesystem::permissions(tmp_dir, filesystem::perms::owner_all);
+    const int status = restore(name, id);
+    return status == 0 && failed ? (int)ExitStatus::StorageFailed : status;
   }
   else
     cerr << "missing name or id option" << endl;

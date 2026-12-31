@@ -50,6 +50,13 @@ bool BackupCommandBase::prepare()
   string name = options["name"].as<string>();
 
   tmp_dir = filesystem::temp_directory_path() / ("backup-" + name);
+  filesystem::remove_all(tmp_dir);
+  if (!filesystem::create_directory(tmp_dir))
+  {
+    cerr << "could not create " << tmp_dir << endl;
+    return false;
+  }
+  filesystem::permissions(tmp_dir, filesystem::perms::owner_all);
   return true;
 }
 
@@ -140,8 +147,7 @@ bool BackupCommandBase::pack_database(const string& url)
     string filename = filename_for_database(database);
     filesystem::path dump_path = tmp_dir / filename;
 
-    it->second(database, dump_path);
-    if (filesystem::is_regular_file(dump_path))
+    if (it->second(database, dump_path) && filesystem::is_regular_file(dump_path))
     {
       name_to_path_map.emplace(filename, url);
       return true;

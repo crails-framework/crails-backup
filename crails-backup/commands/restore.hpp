@@ -13,6 +13,7 @@ protected:
   std::filesystem::path tmp_dir;
   std::filesystem::path tmp_src_dir;
   std::map<std::string, std::string> overrides;
+  bool failed = false; // set when a part of the backup could not be restored
   static const DatabaseRestoreFunctionMap restore_functions;
 public:
   virtual ~RestoreCommandBase();

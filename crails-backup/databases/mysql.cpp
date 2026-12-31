@@ -41,7 +41,7 @@ bool restore_mysql(const DatabaseUrl& database, const filesystem::path& source)
   stream
     << "mysql"
     << append_connection_options(database)
-    << " -p " << quoted(database.database_name)
+    << ' ' << quoted(database.database_name)
     << '<' << source;
   logger << "+ " << stream.str() << Logger::endl;
   return system(stream.str().c_str()) == 0;

@@ -25,11 +25,11 @@ bool BackupCommand::prepare()
 {
   string name = options["name"].as<string>();
 
-  archive_path = "/tmp/backup-" + name + ".tar";
+  if (!BackupCommandBase::prepare())
+    return false;
+  archive_path = tmp_dir / ("backup-" + name + ".tar");
   compressed_archive_path = archive_path.string() + '.' + TarBackup::archive_extensions.at(TarBackup::compression_strategy());
-  if (filesystem::exists(archive_path))
-    filesystem::remove(archive_path);
-  return BackupCommandBase::prepare();
+  return true;
 }
 
 string BackupCommand::add_to_archive_command_prefix() const

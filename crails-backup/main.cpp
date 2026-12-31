@@ -80,10 +80,12 @@ int main(int argc, const char** argv)
 {
   LoggingFile logfile_lock(argc, argv);
   IndexCommand index;
+  error_code permission_error;
 
   if (argv[0])
     find_exe_file(argv[0]);
   filesystem::create_directories(get_backup_root());
+  filesystem::permissions(get_backup_root(), filesystem::perms::owner_all, permission_error);
   if (index.initialize(argc, argv))
     return index.run();
   return -1;
