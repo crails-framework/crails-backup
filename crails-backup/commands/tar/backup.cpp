@@ -4,6 +4,8 @@
 #include <crails/logger.hpp>
 #include <sstream>
 #include <iostream>
+#include <sys/stat.h>
+#include <unistd.h>
 
 using namespace std;
 using namespace Crails;
@@ -19,6 +21,20 @@ void wipe_expired_backups(BackupBase& backup);
 static string tar_transformer(const string_view key, const filesystem::path& path)
 {
   return "s|" + path.string().substr(1) + '|' + string(key) + '|';
+}
+
+static void share_with_folder_group(const filesystem::path& folder, const filesystem::path& archive)
+{
+  struct stat info;
+  error_code error;
+
+  filesystem::permissions(folder, filesystem::perms::group_all, filesystem::perm_options::add, error);
+  filesystem::permissions(folder, filesystem::perms::others_all, filesystem::perm_options::remove, error);
+  if (stat(folder.c_str(), &info) != 0 || chown(archive.c_str(), -1, info.st_gid) != 0)
+    logger << "could not give the archive the group of " << folder << Logger::endl;
+  filesystem::permissions(archive,
+    filesystem::perms::owner_read | filesystem::perms::owner_write | filesystem::perms::group_read,
+    error);
 }
 
 bool BackupCommand::prepare()
@@ -144,6 +160,7 @@ bool BackupCommand::store_backup()
     logger << "+ " << command.str() << Logger::endl;
     if (system(command.str().c_str()) == 0)
     {
+      share_with_folder_group(backup_folder, target_path);
       wipe_expired_backups(backup);
       return true;
     }
