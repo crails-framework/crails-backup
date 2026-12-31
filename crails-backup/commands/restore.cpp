@@ -1,3 +1,4 @@
+#include "../database_reference.hpp"
 #include "restore.hpp"
 #include "exit_status.hpp"
 #include <crails/cli/with_path.hpp>
@@ -77,6 +78,8 @@ int RestoreCommandBase::run()
     const string id = options["id"].as<string>();
 
     parse_overrides(options, "database", overrides);
+    for (auto& entry : overrides)
+      entry.second = resolve_database_url(entry.second);
     parse_overrides(options, "file", overrides);
     tmp_dir = filesystem::temp_directory_path() / ("restore-" + name);
     tmp_src_dir = filesystem::temp_directory_path() / ("backup-" + name);

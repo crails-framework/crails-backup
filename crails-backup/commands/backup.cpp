@@ -1,3 +1,4 @@
+#include "../database_reference.hpp"
 #include "../hide_passwords.hpp"
 #include "backup.hpp"
 #include "exit_status.hpp"
@@ -71,7 +72,7 @@ int BackupCommandBase::run()
     {
       for (const auto& url : options["database"].as<vector<string>>())
       {
-        if (!pack_database(url))
+        if (!pack_database(resolve_database_url(url)))
           return (int)ExitStatus::DatabaseDumpFailed;
       }
     }
