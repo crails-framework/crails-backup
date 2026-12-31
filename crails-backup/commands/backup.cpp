@@ -1,3 +1,4 @@
+#include "../hide_passwords.hpp"
 #include "backup.hpp"
 #include "exit_status.hpp"
 #include <crails/cli/with_path.hpp>
@@ -153,7 +154,7 @@ bool BackupCommandBase::pack_database(const string& url)
       return true;
     }
     else
-      cerr << "dump failed for database " << url << endl;
+      cerr << "dump failed for database " << hide_passwords(url) << endl;
   }
   else
     cerr << "usupported database type " << database.type << endl;

@@ -1,4 +1,5 @@
 #include "logger.hpp"
+#include "hide_passwords.hpp"
 #include <crails/logger.hpp>
 #include <iostream>
 
@@ -9,7 +10,7 @@ static void display_command(int argc, const char** argv)
 {
   logger << ":: Running: ";
   for (int i = 0 ; i < argc ; ++i)
-    logger << argv[i] << ' ';
+    logger << hide_passwords(argv[i]) << ' ';
   logger << Logger::endl;
 }
 
