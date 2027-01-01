@@ -44,8 +44,8 @@ void RestoreCommandBase::options_description(boost::program_options::options_des
   desc.add_options()
     ("name,n",     boost::program_options::value<string>(),         "backup name")
     ("id",         boost::program_options::value<string>(),         "backup id")
-    ("database,d", boost::program_options::value<vector<string>>(), "restore a database somewhere other than where it was backed up from, as <key>:<database-url> (see crails-backup.data inside the archive)")
-    ("file,f",     boost::program_options::value<vector<string>>(), "restore a file or directory somewhere other than where it was backed up from, as <key>:<path>");
+    ("database,d", boost::program_options::value<vector<string>>()->multitoken(), "restore a database somewhere other than where it was backed up from, as <key>:<database-url> (see crails-backup.data inside the archive)")
+    ("file,f",     boost::program_options::value<vector<string>>()->multitoken(), "restore a file or directory somewhere other than where it was backed up from, as <key>:<path>");
 }
 
 static void parse_overrides(const boost::program_options::variables_map& options, const char* option, std::map<std::string, std::string>& overrides)

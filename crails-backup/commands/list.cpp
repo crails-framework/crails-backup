@@ -32,14 +32,23 @@ int ListCommandBase::list_backups()
   if (filesystem::exists(backup_root))
   {
     for (const auto& entry : filesystem::directory_iterator(backup_root))
-      cout << entry.path().filename().string() << endl;
+    {
+      const string name = entry.path().filename().string();
+
+      if (entry.is_directory() && name.front() != '.')
+        cout << name << endl;
+    }
   }
   return (int)ExitStatus::Success;
 }
 
 int ListCommandBase::list_files(const BackupBase& backup)
 {
-  const auto archives = backup.list();
+  return print(backup.list());
+}
+
+int ListCommandBase::print(const BackupList& archives)
+{
   bool short_mode = options.count("short");
 
   for (const auto& archive : archives)

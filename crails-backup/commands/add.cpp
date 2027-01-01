@@ -14,8 +14,8 @@ void AddCommand::options_description(boost::program_options::options_description
 {
   desc.add_options()
     ("name,n",      program_options::value<string>(),         "backup name")
-    ("databases,d", program_options::value<vector<string>>(), "list of database urls")
-    ("files,f",     program_options::value<vector<string>>(), "list of file and directories")
+    ("databases,d", program_options::value<vector<string>>()->multitoken(), "list of database urls")
+    ("files,f",     program_options::value<vector<string>>()->multitoken(), "list of file and directories")
     ("schedule,s",  program_options::value<string>(),         "cron schedule (such as `* 0 1 * *`)");
 }
 

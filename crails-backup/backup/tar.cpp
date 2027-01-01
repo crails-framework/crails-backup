@@ -23,6 +23,11 @@ filesystem::path TarBackup::archive_path() const
   return path / (id + ".tar." + extension);
 }
 
+static bool is_tar_backup(const filesystem::directory_entry& entry)
+{
+  return filesystem::is_regular_file(entry) && entry.path().filename().string().find(".tar.") != string::npos;
+}
+
 BackupList TarBackup::list() const
 {
   BackupList list;
@@ -30,17 +35,20 @@ BackupList TarBackup::list() const
   filesystem::create_directories(path);
   for (const auto& entry : filesystem::directory_iterator(path))
   {
-    filesystem::path           backup_file = entry.path();
-    filesystem::file_time_type write_time  = filesystem::last_write_time(backup_file);
-    string                     filename    = backup_file.stem().string();
+    if (is_tar_backup(entry))
+    {
+      filesystem::path           backup_file = entry.path();
+      filesystem::file_time_type write_time  = filesystem::last_write_time(backup_file);
+      string                     filename    = backup_file.stem().string();
 
-    filename = filename.substr(0, filename.find_first_of('.'));
+      filename = filename.substr(0, filename.find_first_of('.'));
 #if __cplusplus < 202002L || defined(CHRONO_NO_FORMAT)
-    chrono::duration age = filesystem::file_time_type::clock::now() - write_time;
-    list.push_back({filename, chrono::system_clock::now() - chrono::duration_cast<chrono::seconds>(age)});
+      chrono::duration age = filesystem::file_time_type::clock::now() - write_time;
+      list.push_back({filename, chrono::system_clock::now() - chrono::duration_cast<chrono::seconds>(age)});
 #else
-    list.push_back({filename, chrono::time_point_cast<chrono::system_clock::duration>(chrono::file_clock::to_sys(write_time))});
+      list.push_back({filename, chrono::time_point_cast<chrono::system_clock::duration>(chrono::file_clock::to_sys(write_time))});
 #endif
+    }
   }
   BackupSortFunctor::sort(list);
   return list;

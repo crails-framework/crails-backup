@@ -1,7 +1,7 @@
 #pragma once
 #include "../list.hpp"
 
-namespace Bup
+namespace Restic
 {
   class ListCommand : public ListCommandBase
   {

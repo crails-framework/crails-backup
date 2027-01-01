@@ -9,9 +9,10 @@
 #include "commands/tar/backup.hpp"
 #include "commands/tar/restore.hpp"
 #include "commands/tar/list.hpp"
-#include "commands/bup/backup.hpp"
-#include "commands/bup/restore.hpp"
-#include "commands/bup/list.hpp"
+#include "commands/restic/backup.hpp"
+#include "commands/restic/restore.hpp"
+#include "commands/restic/list.hpp"
+#include "commands/restic/wipe.hpp"
 #include "commands/status.hpp"
 #include "commands/wipe.hpp"
 #include "commands/remove.hpp"
@@ -23,10 +24,11 @@
   { \
     if (backend == "tar") \
       MAKE_COMMAND(Tar, command); \
-    else if (backend == "bup") \
-      MAKE_COMMAND(Bup, command); \
+    else if (backend == "restic") \
+      MAKE_COMMAND(Restic, command); \
     else \
-      throw std::runtime_error("no suitable backup backend found"); \
+      throw std::runtime_error("no suitable backup backend found (expected restic or tar" \
+        + (backend.empty() ? std::string(")") : ", got `" + backend + "`)")); \
   }
 
 std::filesystem::path exe_path;
@@ -37,14 +39,13 @@ static string find_backend()
 {
   const char* result = getenv("CRAILS_BACKUP_BACKEND");
 
-  if (result == nullptr)
-  {
-    if (Crails::which("bup").length())
-      result = "bup";
-    else if (Crails::which("tar").length())
-      result = "tar";
-  }
-  return result;
+  if (result != nullptr)
+    return result;
+  if (Crails::which("restic").length())
+    return "restic";
+  if (Crails::which("tar").length())
+    return "tar";
+  return "";
 }
 
 class IndexCommand : public Crails::CommandIndex
@@ -59,7 +60,7 @@ public:
     add_command("add",     []() { return make_shared<AddCommand>(); });
     add_command("remove",  []() { return make_shared<RemoveCommand>(); });
     add_command("status",  []() { return make_shared<StatusCommand>(); });
-    add_command("wipe",    []() { return make_shared<WipeCommand>(); });
+    add_command("wipe",    [backend]() { return backend == "restic" ? make_shared<Restic::WipeCommand>() : make_shared<WipeCommand>(); });
   }
 };
 

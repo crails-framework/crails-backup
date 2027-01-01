@@ -17,3 +17,6 @@ location: https://github.com/crails-framework/libcrails-crontab.git#master
 :
 role: prerequisite
 location: https://github.com/crails-framework/libcrails-database-url.git#master
+:
+role: prerequisite
+location: https://github.com/crails-framework/libdatatree.git#master

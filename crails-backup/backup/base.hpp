@@ -16,6 +16,7 @@ struct BackupBase
 {
   BackupBase(const std::string& name, const std::string& id = "");
 
+  virtual bool          wipe_many(const std::vector<std::string>& ids) const;
   virtual bool          wipe() const = 0;
   virtual Metadata      read_metadata() const = 0;
   virtual BackupList    list() const = 0;

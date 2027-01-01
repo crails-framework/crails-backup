@@ -10,5 +10,5 @@ url: https://github.com/crails-framework/crails-backup
 email: michael@planed.es
 depends: * build2 >= 0.16.0
 depends: * bpkg >= 0.16.0
-depends: { libcrails-logger libcrails-cli libcrails-readfile libcrails-database-url libcrails-crontab } ^2.0.0
+depends: { libcrails-logger libcrails-cli libcrails-readfile libcrails-database-url libcrails-crontab libdatatree } ^2.0.0
 depends: libboost-program-options >= 1.78.0

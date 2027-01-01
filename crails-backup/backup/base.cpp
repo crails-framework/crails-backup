@@ -11,6 +11,18 @@ BackupBase::BackupBase(const string& name, const string& id)
 {
 }
 
+bool BackupBase::wipe_many(const vector<string>& ids) const
+{
+  bool success = true;
+
+  for (const string& backup_id : ids)
+  {
+    const_cast<BackupBase*>(this)->set_backup_id(backup_id);
+    success = wipe() && success;
+  }
+  return success;
+}
+
 static bool compare_backup_list_value(const BackupList::value_type& a, const BackupList::value_type& b)
 {
   return a.second < b.second;

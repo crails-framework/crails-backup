@@ -1,7 +1,6 @@
 #pragma once
 #include <crails/cli/command.hpp>
-
-class BackupBase;
+#include "../backup/base.hpp"
 
 class ListCommandBase : public Crails::Command
 {
@@ -12,5 +11,6 @@ public:
   int run() override;
   virtual int list_backups();
   virtual int list_files() = 0;
+  int print(const BackupList&);
   int list_files(const BackupBase&);
 };

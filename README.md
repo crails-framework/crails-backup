@@ -4,7 +4,7 @@ A command line interface tool managing several aspects of backup management.
 
 - [Backups](#performing-a-backup) and restores from filesystem and databases (PostgreSQL, MySQL, MongoDB)
 - [Schedules](#scheduling-backups) backups using [cron](https://en.wikipedia.org/wiki/Cron)
-- [Performs](#backends) either incremental backups using [bup](https://bup.github.io/) or snapshots using `tar`.
+- [Performs](#backends) either encrypted incremental backups using [restic](https://restic.net) or snapshots using `tar`.
 - [Manages](#backup-retention) the lifetime of backups files.
 
 ## Installing
@@ -98,8 +98,8 @@ By default, backups are stored in the `/opt/crails-backup` folder. This
 behavior can be changed by setting the `CRAILS_BACKUP_PATH` environment
 variable.
 
-The bup backend also supports storing backups on a remote server (see
-the [bup](#bup) section).
+The restic backend also supports storing backups on remote servers and cloud
+storages (see the [restic](#restic) section).
 
 #### Backup retention
 
@@ -143,10 +143,11 @@ command and append the environment variables at the top of the file.
 
 For instance:
 ```
-LD_LIBRRAY_PATH="/usr/local/lib"
+LD_LIBRARY_PATH="/usr/local/lib"
 CRAILS_BACKUP_LOG="/var/log/crails-backup.log"
 CRAILS_BACKUP_PATH="/backup-store"
-CRAILS_BACKUP_SERVERNAME="bup-server-hostname"
+CRAILS_BACKUP_SERVERNAME="backup@my-server"
+RESTIC_PASSWORD_FILE="/etc/crails-backup.password"
 BACKUP_MAX_RETENTION="365d"
 BACKUP_LONGTERM_STARTS_AFTER="31d"
 BACKUP_LONGTERM_PERIODICITY="2d"
@@ -157,24 +158,84 @@ BACKUP_LONGTERM_PERIODICITY="2d"
 
 crails-backup provides two different backends:
 
-- Incremental backups using [bup](https://bup.github.io/)
+- Encrypted, incremental backups using [restic](https://restic.net) (0.16 or newer)
 - Snapshots backups using tar
 
-If the bup command is available, the bup backend will be used by default.
+If the restic command is available, the restic backend will be used by default.
 Otherwise, it will fallback to the tar backend.
 
 You may enforce the use of one or the other by using the
-`CRAILS_BACKUP_BACKEND` environment variable to either `bup` or `tar`.
+`CRAILS_BACKUP_BACKEND` environment variable to either `restic` or `tar`.
 
-### Bup
+Note that cron uses a minimal `PATH`: if restic is installed outside of
+`/usr/bin` (such as `/usr/local/bin`), set `PATH` in your crontab, or your
+scheduled backups will use tar.
+
+### Restic
+
+Each backup name has its own restic repository. By default, it is located in
+`$CRAILS_BACKUP_PATH/<name>/restic`, and you may use any restic command on it.
+
+#### Password
+
+restic always encrypts its repositories. Provide the password using one of
+restic's environment variables: `RESTIC_PASSWORD_FILE`,
+`RESTIC_PASSWORD_COMMAND` or `RESTIC_PASSWORD`. Use the same one in your
+crontab.
+
+For repositories in the default location, a password is generated in
+`$CRAILS_BACKUP_PATH/.restic-password` if you do not provide one. **Keep a copy
+of this file somewhere else**: if you lose the disk holding it, copies of your
+repositories cannot be read. As the password lies next to the data, it does not
+protect them from someone who can read both.
+
+Remote repositories always require you to provide a password.
+
 #### Remote storage
 
-The bup backend can run the bup command with the `-r` option, storing the backups
-at a remote server (see bup's [README](https://github.com/bup/bup#getting-started)
-for details on how to sett up a bup server). The `SERVERNAME` can be customized
-using the `CRAILS_BACKUP_SERVERNAME` environment variable. The remote server
-will store the backups according to the `CRAILS_BACKUP_PATH` environment variable
-from the client process performing the backup.
+To store backups on a server reachable with SSH, set
+`CRAILS_BACKUP_SERVERNAME` to `user@hostname`. The server does not need to run
+anything but SSH, and backups are stored there in
+`$CRAILS_BACKUP_PATH/<name>`. The connection must not ask for a password: use
+SSH keys.
+
+For other storages, set `CRAILS_BACKUP_REPOSITORY` to the beginning of any
+[restic repository](https://restic.readthedocs.io/en/stable/030_preparing_a_new_repo.html):
+the backup name is appended to it. It takes precedence over
+`CRAILS_BACKUP_SERVERNAME`. For instance:
+
+```
+CRAILS_BACKUP_REPOSITORY="s3:s3.amazonaws.com/my-bucket"
+AWS_ACCESS_KEY_ID="..."
+AWS_SECRET_ACCESS_KEY="..."
+```
+
+With remote storage, `crails-backup list` without `-n` does not list the remote
+backups.
+
+#### Sharing a repository between servers
+
+Servers using the same remote location and backup name share a repository. Each
+one only expires its own backups, identified by hostname. If the hostname of your
+server changes (as in containers), set `RESTIC_HOST` to a stable value. `list`
+and `wipe` apply to the backups of every server.
+
+#### What is backed up
+
+restic reads files in place: permissions, ownership, modification times and
+symbolic links are preserved. Symbolic links found inside a backed up folder are
+saved as links, not as the files they point to.
+
+Restoring a folder replaces it: files which are not in the backup are removed.
+The backup is first restored next to the target, which therefore requires enough
+free space for both.
+
+#### Migrating from bup
+
+The bup backend has been removed. Backups made with it are not converted, and
+are left where they are: use the `bup` command to restore them. Remove
+`CRAILS_BACKUP_BACKEND=bup` from your crontab if you had set it. Remote storage
+now only requires SSH on the server.
 
 ### Tar
 #### Compressors

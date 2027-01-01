@@ -43,8 +43,8 @@ void BackupCommandBase::options_description(boost::program_options::options_desc
   using namespace boost;
   desc.add_options()
     ("name,n",     program_options::value<string>(),         "backup name")
-    ("database,d", program_options::value<vector<string>>(), "list of database urls")
-    ("file,f",     program_options::value<vector<string>>(), "list of file and directories");
+    ("database,d", program_options::value<vector<string>>()->multitoken(), "list of database urls")
+    ("file,f",     program_options::value<vector<string>>()->multitoken(), "list of file and directories");
 }
 
 bool BackupCommandBase::prepare()
